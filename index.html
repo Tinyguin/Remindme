@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="RemindMe">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>RemindMe — Reminders & To-Do</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #faf9f7;
+  --bg-card: #ffffff;
+  --bg-section: #f2f0ec;
+  --text: #1a1a2e;
+  --text-secondary: #6b6b80;
+  --text-muted: #9e9eb0;
+  --accent: #e85d3a;
+  --accent-soft: #fef0ec;
+  --accent-hover: #d14e2e;
+  --green: #2d9c6f;
+  --green-soft: #eaf7f1;
+  --yellow: #e6a817;
+  --yellow-soft: #fef9e7;
+  --red: #d94040;
+  --red-soft: #fdeaea;
+  --border: #e8e6e1;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --font: 'DM Sans', -apple-system, sans-serif;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a2e;
+    --bg-card: #242442;
+    --bg-section: #1e1e36;
+    --text: #eae9f0;
+    --text-secondary: #a0a0b8;
+    --text-muted: #6e6e88;
+    --accent: #f0734f;
+    --accent-soft: #3a2520;
+    --accent-hover: #ff8a6a;
+    --green: #3db87f;
+    --green-soft: #1e3a2d;
+    --yellow: #f0b830;
+    --yellow-soft: #3a3420;
+    --red: #e55555;
+    --red-soft: #3a2020;
+    --border: #33334d;
+    --shadow: 0 1px 3px rgba(0,0,0,0.2);
+    --shadow-lg: 0 4px 12px rgba(0,0,0,0.3);
+  }
+}
+
+html { background: var(--bg); }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+/* ── HEADER ── */
+.app-header {
+  padding: calc(var(--safe-top) + 12px) 20px 12px;
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--border);
+}
+.app-header h1 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.3px;
+}
+.app-header .subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.settings-btn {
+  background: var(--bg-section);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+.settings-btn:hover { background: var(--border); }
+.settings-btn svg { display: block; }
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 12px 20px 8px;
+  background: var(--bg);
+  position: sticky;
+  top: 73px;
+  z-index: 99;
+}
+.tab {
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  background: var(--bg-section);
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+.tab.active {
+  background: var(--accent);
+  color: white;
+}
+
+/* ── STATS BAR ── */
+.stats-bar {
+  display: flex;
+  gap: 10px;
+  padding: 10px 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.stats-bar::-webkit-scrollbar { display: none; }
+.stat-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.stat-chip.overdue { background: var(--red-soft); color: var(--red); }
+.stat-chip.today { background: var(--yellow-soft); color: var(--yellow); }
+.stat-chip.upcoming { background: var(--green-soft); color: var(--green); }
+.stat-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ── MAIN CONTENT ── */
+.content {
+  padding: 4px 16px calc(var(--safe-bottom) + 90px);
+}
+
+/* ── DATE GROUP ── */
+.date-group {
+  margin-bottom: 20px;
+}
+.date-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  padding: 8px 4px 6px;
+  position: sticky;
+  top: 115px;
+  background: var(--bg);
+  z-index: 10;
+}
+.date-label.overdue { color: var(--red); }
+.date-label.today { color: var(--accent); }
+
+/* ── CARD ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+  transition: all 0.2s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.card:active { transform: scale(0.98); }
+.card.completed {
+  opacity: 0.5;
+}
+.card.completed .card-title {
+  text-decoration: line-through;
+}
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.checkbox {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  margin-top: 1px;
+}
+.checkbox:hover { border-color: var(--accent); }
+.checkbox.checked {
+  background: var(--green);
+  border-color: var(--green);
+}
+.checkbox.checked::after {
+  content: '✓';
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+.card-body { flex: 1; min-width: 0; }
+.card-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+.card-note {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.badge.reminder { background: var(--accent-soft); color: var(--accent); }
+.badge.todo { background: var(--green-soft); color: var(--green); }
+.badge.recurring { background: var(--yellow-soft); color: var(--yellow); }
+.badge.time-badge { background: var(--bg-section); color: var(--text-secondary); }
+.card-actions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.card-action-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  padding: 4px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+.card-action-btn:hover {
+  background: var(--bg-section);
+  color: var(--text);
+}
+.card-action-btn.delete:hover { color: var(--red); }
+
+/* ── FAB ── */
+.fab {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 24px);
+  right: 20px;
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  box-shadow: 0 4px 16px rgba(232,93,58,0.35);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  transition: all 0.2s;
+}
+.fab:hover { background: var(--accent-hover); transform: scale(1.05); }
+.fab:active { transform: scale(0.95); }
+.fab svg { width: 24px; height: 24px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 300;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 20px 20px calc(var(--safe-bottom) + 20px);
+  animation: slideUp 0.3s ease-out;
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+.modal h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  margin-bottom: 20px;
+}
+.form-group {
+  margin-bottom: 16px;
+}
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-secondary);
+  display: block;
+  margin-bottom: 6px;
+}
+.form-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  transition: border 0.2s;
+  -webkit-appearance: none;
+}
+.form-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+textarea.form-input {
+  resize: vertical;
+  min-height: 72px;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.type-selector {
+  display: flex;
+  gap: 8px;
+}
+.type-option {
+  flex: 1;
+  padding: 10px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  color: var(--text-secondary);
+}
+.type-option.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.recurrence-options {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.recurrence-chip {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--bg-card);
+  font-family: var(--font);
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+.recurrence-chip.active {
+  border-color: var(--yellow);
+  background: var(--yellow-soft);
+  color: var(--yellow);
+}
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+.btn {
+  flex: 1;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary {
+  background: var(--bg-section);
+  color: var(--text-secondary);
+}
+
+/* ── SETTINGS MODAL ── */
+.settings-field { margin-bottom: 14px; }
+.settings-field small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.connection-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+}
+.connection-status.connected { background: var(--green-soft); color: var(--green); }
+.connection-status.disconnected { background: var(--red-soft); color: var(--red); }
+.connection-status .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+.empty-state .icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  opacity: 0.6;
+}
+.empty-state p {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 90px);
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--text);
+  color: var(--bg);
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 500;
+  transition: transform 0.3s ease;
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── CONFIRM DIALOG ── */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 400;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.confirm-overlay.open { display: flex; }
+.confirm-box {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 320px;
+  width: 100%;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+.confirm-box h3 { font-size: 17px; margin-bottom: 8px; }
+.confirm-box p { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
+.confirm-actions { display: flex; gap: 10px; }
+.confirm-actions .btn { font-size: 14px; padding: 10px; }
+.btn-danger { background: var(--red); color: white; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-row">
+    <div>
+      <h1>RemindMe</h1>
+      <p class="subtitle" id="dateSubtitle"></p>
+    </div>
+    <button class="settings-btn" onclick="openSettings()" aria-label="Settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" data-tab="all" onclick="switchTab('all')">All</button>
+  <button class="tab" data-tab="reminders" onclick="switchTab('reminders')">Reminders</button>
+  <button class="tab" data-tab="todos" onclick="switchTab('todos')">To-Do</button>
+  <button class="tab" data-tab="done" onclick="switchTab('done')">Done</button>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar" id="statsBar"></div>
+
+<!-- CONTENT -->
+<main class="content" id="content"></main>
+
+<!-- FAB -->
+<button class="fab" onclick="openModal()" aria-label="Add new item">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="modalTitle">New Item</h2>
+
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <div class="type-selector">
+        <button class="type-option active" data-type="reminder" onclick="selectType('reminder')">🔔 Reminder</button>
+        <button class="type-option" data-type="todo" onclick="selectType('todo')">✅ To-Do</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input type="text" class="form-input" id="inputTitle" placeholder="e.g. Cancel credit card">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Notes (optional)</label>
+      <textarea class="form-input" id="inputNote" placeholder="e.g. Call bank at 1800-XXX-XXXX"></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" class="form-input" id="inputDate">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Time (optional)</label>
+        <input type="time" class="form-input" id="inputTime">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Recurrence</label>
+      <div class="recurrence-options">
+        <button class="recurrence-chip active" data-rec="none" onclick="selectRecurrence('none')">None</button>
+        <button class="recurrence-chip" data-rec="daily" onclick="selectRecurrence('daily')">Daily</button>
+        <button class="recurrence-chip" data-rec="weekly" onclick="selectRecurrence('weekly')">Weekly</button>
+        <button class="recurrence-chip" data-rec="monthly" onclick="selectRecurrence('monthly')">Monthly</button>
+        <button class="recurrence-chip" data-rec="yearly" onclick="selectRecurrence('yearly')">Yearly</button>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn" onclick="saveItem()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsOverlay" onclick="closeSettingsOutside(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>Settings</h2>
+
+    <div id="connectionStatus"></div>
+
+    <div class="settings-field">
+      <label class="form-label">Supabase URL</label>
+      <input type="url" class="form-input" id="supabaseUrl" placeholder="https://xxxx.supabase.co">
+      <small>Your project URL from Supabase dashboard</small>
+    </div>
+
+    <div class="settings-field">
+      <label class="form-label">Supabase Anon Key</label>
+      <input type="text" class="form-input" id="supabaseKey" placeholder="eyJhbGciOiJI...">
+      <small>Your anon/public key (safe for client-side use)</small>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeSettings()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSettings()">Connect & Save</button>
+    </div>
+
+    <div style="margin-top:24px; padding-top:18px; border-top:1px solid var(--border)">
+      <label class="form-label">Data Management</label>
+      <button class="btn btn-secondary" style="width:100%;margin-top:8px;font-size:13px;" onclick="exportData()">📦 Export data as JSON</button>
+      <label class="btn btn-secondary" style="width:100%;margin-top:8px;font-size:13px;display:block;text-align:center;cursor:pointer;">
+        📥 Import data from JSON
+        <input type="file" accept=".json" onchange="importData(event)" style="display:none">
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h3>Delete this item?</h3>
+    <p>This action cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+// STATE & CONFIG
+// ═══════════════════════════════════════
+let items = [];
+let currentTab = 'all';
+let editingId = null;
+let supabaseUrl = '';
+let supabaseKey = '';
+let isConnected = false;
+
+const TABLE = 'remindme_items';
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+function init() {
+  setDateSubtitle();
+  loadConfig();
+  loadLocalItems();
+  if (supabaseUrl && supabaseKey) {
+    syncFromServer();
+  }
+  render();
+  // Set default date to today
+  document.getElementById('inputDate').value = todayStr();
+  // Check overdue every minute
+  setInterval(() => render(), 60000);
+}
+
+function setDateSubtitle() {
+  const d = new Date();
+  const opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+  document.getElementById('dateSubtitle').textContent = d.toLocaleDateString('en-GB', opts);
+}
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+// ═══════════════════════════════════════
+// LOCAL STORAGE
+// ═══════════════════════════════════════
+function loadLocalItems() {
+  try {
+    const raw = localStorage.getItem('remindme_items');
+    if (raw) items = JSON.parse(raw);
+  } catch(e) { items = []; }
+}
+
+function saveLocalItems() {
+  localStorage.setItem('remindme_items', JSON.stringify(items));
+}
+
+function loadConfig() {
+  supabaseUrl = localStorage.getItem('remindme_sb_url') || '';
+  supabaseKey = localStorage.getItem('remindme_sb_key') || '';
+}
+
+function saveConfig() {
+  localStorage.setItem('remindme_sb_url', supabaseUrl);
+  localStorage.setItem('remindme_sb_key', supabaseKey);
+}
+
+// ═══════════════════════════════════════
+// SUPABASE REST API
+// ═══════════════════════════════════════
+async function sbFetch(path, options = {}) {
+  if (!supabaseUrl || !supabaseKey) return null;
+  const url = supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + path;
+  const headers = {
+    'apikey': supabaseKey,
+    'Authorization': 'Bearer ' + supabaseKey,
+    'Content-Type': 'application/json',
+    'Prefer': options.prefer || 'return=representation'
+  };
+  try {
+    const resp = await fetch(url, { ...options, headers: { ...headers, ...options.headers } });
+    if (!resp.ok) throw new Error(resp.statusText);
+    const text = await resp.text();
+    return text ? JSON.parse(text) : null;
+  } catch(e) {
+    console.error('Supabase error:', e);
+    return null;
+  }
+}
+
+async function syncFromServer() {
+  const data = await sbFetch(TABLE + '?select=*');
+  if (data && Array.isArray(data)) {
+    // Merge: server wins for conflicts
+    const serverMap = {};
+    data.forEach(i => serverMap[i.id] = i);
+
+    // Add server items we don't have locally
+    const localMap = {};
+    items.forEach(i => localMap[i.id] = i);
+
+    data.forEach(si => {
+      if (!localMap[si.id]) {
+        items.push(si);
+      } else {
+        // Server wins
+        const idx = items.findIndex(i => i.id === si.id);
+        items[idx] = si;
+      }
+    });
+
+    // Push local-only items to server
+    for (const li of items) {
+      if (!serverMap[li.id]) {
+        await sbFetch(TABLE, {
+          method: 'POST',
+          body: JSON.stringify(li),
+          headers: { 'Prefer': 'return=minimal' }
+        });
+      }
+    }
+
+    isConnected = true;
+    saveLocalItems();
+    render();
+    showToast('Synced with server ✓');
+  } else {
+    isConnected = false;
+  }
+}
+
+async function upsertToServer(item) {
+  return sbFetch(TABLE, {
+    method: 'POST',
+    body: JSON.stringify(item),
+    headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' }
+  });
+}
+
+async function deleteFromServer(id) {
+  return sbFetch(TABLE + '?id=eq.' + id, { method: 'DELETE' });
+}
+
+// ═══════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  render();
+}
+
+// ═══════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════
+function render() {
+  const today = todayStr();
+
+  // Filter items
+  let filtered = items.filter(i => {
+    if (currentTab === 'reminders') return i.type === 'reminder' && !i.completed;
+    if (currentTab === 'todos') return i.type === 'todo' && !i.completed;
+    if (currentTab === 'done') return i.completed;
+    return !i.completed; // 'all'
+  });
+
+  // Sort by date
+  filtered.sort((a, b) => {
+    const da = a.date || '9999-12-31';
+    const db = b.date || '9999-12-31';
+    if (da < db) return -1;
+    if (da > db) return 1;
+    // Secondary: by time
+    const ta = a.time || '23:59';
+    const tb = b.time || '23:59';
+    return ta.localeCompare(tb);
+  });
+
+  // Group by date label
+  const groups = {};
+  filtered.forEach(item => {
+    const dateKey = item.date || 'No date';
+    let label;
+    if (dateKey < today) label = 'Overdue';
+    else if (dateKey === today) label = 'Today';
+    else {
+      // Show actual date
+      const d = new Date(dateKey + 'T00:00:00');
+      const tmrw = new Date(); tmrw.setDate(tmrw.getDate()+1);
+      const tmrwStr = tmrw.getFullYear() + '-' + String(tmrw.getMonth()+1).padStart(2,'0') + '-' + String(tmrw.getDate()).padStart(2,'0');
+      if (dateKey === tmrwStr) label = 'Tomorrow';
+      else label = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    if (!groups[label]) groups[label] = { items: [], dateKey, cssClass: '' };
+    groups[label].items.push(item);
+    if (dateKey < today) groups[label].cssClass = 'overdue';
+    else if (dateKey === today) groups[label].cssClass = 'today';
+  });
+
+  // Render stats
+  const overdue = items.filter(i => !i.completed && i.date && i.date < today).length;
+  const todayCount = items.filter(i => !i.completed && i.date === today).length;
+  const upcoming = items.filter(i => !i.completed && i.date && i.date > today).length;
+
+  document.getElementById('statsBar').innerHTML = `
+    ${overdue ? `<div class="stat-chip overdue"><span class="stat-dot"></span>${overdue} overdue</div>` : ''}
+    ${todayCount ? `<div class="stat-chip today"><span class="stat-dot"></span>${todayCount} today</div>` : ''}
+    <div class="stat-chip upcoming"><span class="stat-dot"></span>${upcoming} upcoming</div>
+  `;
+
+  // Render content
+  const content = document.getElementById('content');
+  if (filtered.length === 0) {
+    const msgs = {
+      all: 'No active items. Tap + to add one!',
+      reminders: 'No reminders yet.',
+      todos: 'No to-do items yet.',
+      done: 'No completed items.'
+    };
+    content.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>${msgs[currentTab]}</p></div>`;
+    return;
+  }
+
+  // Order groups: Overdue → Today → Tomorrow → future dates
+  const groupOrder = ['Overdue', 'Today', 'Tomorrow'];
+  const sortedKeys = Object.keys(groups).sort((a, b) => {
+    const ia = groupOrder.indexOf(a);
+    const ib = groupOrder.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return groups[a].dateKey.localeCompare(groups[b].dateKey);
+  });
+
+  let html = '';
+  sortedKeys.forEach(label => {
+    const g = groups[label];
+    html += `<div class="date-group">
+      <div class="date-label ${g.cssClass}">${label}</div>`;
+    g.items.forEach(item => {
+      html += renderCard(item, today);
+    });
+    html += '</div>';
+  });
+  content.innerHTML = html;
+}
+
+function renderCard(item, today) {
+  const isOverdue = !item.completed && item.date && item.date < today;
+  const typeLabel = item.type === 'reminder' ? '<span class="badge reminder">🔔 Reminder</span>' : '<span class="badge todo">✅ To-Do</span>';
+  const recLabel = item.recurrence && item.recurrence !== 'none' ? `<span class="badge recurring">🔁 ${item.recurrence}</span>` : '';
+  const timeLabel = item.time ? `<span class="badge time-badge">🕐 ${formatTime(item.time)}</span>` : '';
+
+  return `<div class="card ${item.completed ? 'completed' : ''}" id="card-${item.id}">
+    <div class="card-top">
+      <div class="checkbox ${item.completed ? 'checked' : ''}" onclick="toggleComplete('${item.id}')"></div>
+      <div class="card-body" onclick="openEdit('${item.id}')">
+        <div class="card-title">${escHtml(item.title)}</div>
+        ${item.note ? `<div class="card-note">${escHtml(item.note)}</div>` : ''}
+        <div class="card-meta">
+          ${typeLabel}${recLabel}${timeLabel}
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="card-action-btn delete" onclick="confirmDelete('${item.id}')" aria-label="Delete">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function formatTime(t) {
+  const [h, m] = t.split(':');
+  const hr = parseInt(h);
+  const ampm = hr >= 12 ? 'PM' : 'AM';
+  const hr12 = hr % 12 || 12;
+  return `${hr12}:${m} ${ampm}`;
+}
+
+function escHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+// ═══════════════════════════════════════
+// CRUD OPERATIONS
+// ═══════════════════════════════════════
+function generateId() {
+  return 'rm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+}
+
+function openModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'New Item';
+  document.getElementById('inputTitle').value = '';
+  document.getElementById('inputNote').value = '';
+  document.getElementById('inputDate').value = todayStr();
+  document.getElementById('inputTime').value = '';
+  selectType('reminder');
+  selectRecurrence('none');
+  document.getElementById('saveBtn').textContent = 'Save';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openEdit(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Edit Item';
+  document.getElementById('inputTitle').value = item.title;
+  document.getElementById('inputNote').value = item.note || '';
+  document.getElementById('inputDate').value = item.date || '';
+  document.getElementById('inputTime').value = item.time || '';
+  selectType(item.type);
+  selectRecurrence(item.recurrence || 'none');
+  document.getElementById('saveBtn').textContent = 'Update';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function selectType(type) {
+  document.querySelectorAll('.type-option').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+}
+
+function selectRecurrence(rec) {
+  document.querySelectorAll('.recurrence-chip').forEach(b => b.classList.toggle('active', b.dataset.rec === rec));
+}
+
+function getSelectedType() {
+  const el = document.querySelector('.type-option.active');
+  return el ? el.dataset.type : 'reminder';
+}
+
+function getSelectedRecurrence() {
+  const el = document.querySelector('.recurrence-chip.active');
+  return el ? el.dataset.rec : 'none';
+}
+
+async function saveItem() {
+  const title = document.getElementById('inputTitle').value.trim();
+  if (!title) { showToast('Please enter a title'); return; }
+
+  const item = {
+    id: editingId || generateId(),
+    title,
+    note: document.getElementById('inputNote').value.trim(),
+    date: document.getElementById('inputDate').value,
+    time: document.getElementById('inputTime').value,
+    type: getSelectedType(),
+    recurrence: getSelectedRecurrence(),
+    completed: false,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  };
+
+  if (editingId) {
+    const idx = items.findIndex(i => i.id === editingId);
+    if (idx !== -1) {
+      item.completed = items[idx].completed;
+      item.created_at = items[idx].created_at;
+      items[idx] = item;
+    }
+  } else {
+    items.push(item);
+  }
+
+  saveLocalItems();
+  await upsertToServer(item);
+  closeModal();
+  render();
+  showToast(editingId ? 'Updated ✓' : 'Added ✓');
+}
+
+async function toggleComplete(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+
+  // Handle recurring items
+  if (!item.completed && item.recurrence && item.recurrence !== 'none') {
+    // Create next occurrence
+    const nextDate = getNextOccurrence(item.date, item.recurrence);
+    const newItem = {
+      ...item,
+      id: generateId(),
+      date: nextDate,
+      completed: false,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+    items.push(newItem);
+    await upsertToServer(newItem);
+  }
+
+  item.completed = !item.completed;
+  item.updated_at = new Date().toISOString();
+  saveLocalItems();
+  await upsertToServer(item);
+  render();
+  showToast(item.completed ? 'Completed ✓' : 'Restored');
+}
+
+function getNextOccurrence(dateStr, recurrence) {
+  const d = new Date(dateStr + 'T00:00:00');
+  switch (recurrence) {
+    case 'daily': d.setDate(d.getDate() + 1); break;
+    case 'weekly': d.setDate(d.getDate() + 7); break;
+    case 'monthly': d.setMonth(d.getMonth() + 1); break;
+    case 'yearly': d.setFullYear(d.getFullYear() + 1); break;
+  }
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function confirmDelete(id) {
+  document.getElementById('confirmOverlay').classList.add('open');
+  document.getElementById('confirmDeleteBtn').onclick = () => deleteItem(id);
+}
+
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+}
+
+async function deleteItem(id) {
+  items = items.filter(i => i.id !== id);
+  saveLocalItems();
+  await deleteFromServer(id);
+  closeConfirm();
+  render();
+  showToast('Deleted');
+}
+
+// ═══════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════
+function openSettings() {
+  document.getElementById('supabaseUrl').value = supabaseUrl;
+  document.getElementById('supabaseKey').value = supabaseKey;
+  updateConnectionUI();
+  document.getElementById('settingsOverlay').classList.add('open');
+}
+
+function closeSettings() {
+  document.getElementById('settingsOverlay').classList.remove('open');
+}
+
+function closeSettingsOutside(e) {
+  if (e.target === document.getElementById('settingsOverlay')) closeSettings();
+}
+
+function updateConnectionUI() {
+  const el = document.getElementById('connectionStatus');
+  if (isConnected) {
+    el.innerHTML = '<div class="connection-status connected"><span class="dot"></span>Connected to Supabase</div>';
+  } else if (supabaseUrl && supabaseKey) {
+    el.innerHTML = '<div class="connection-status disconnected"><span class="dot"></span>Not connected</div>';
+  } else {
+    el.innerHTML = '<div class="connection-status disconnected"><span class="dot"></span>No server configured</div>';
+  }
+}
+
+async function saveSettings() {
+  supabaseUrl = document.getElementById('supabaseUrl').value.trim();
+  supabaseKey = document.getElementById('supabaseKey').value.trim();
+  saveConfig();
+
+  if (supabaseUrl && supabaseKey) {
+    showToast('Connecting...');
+    await syncFromServer();
+    updateConnectionUI();
+    if (isConnected) {
+      showToast('Connected ✓');
+    } else {
+      showToast('Connection failed. Check your credentials.');
+    }
+  }
+  closeSettings();
+  render();
+}
+
+// ═══════════════════════════════════════
+// EXPORT / IMPORT
+// ═══════════════════════════════════════
+function exportData() {
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'remindme_backup_' + todayStr() + '.json';
+  a.click();
+  showToast('Exported ✓');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (Array.isArray(data)) {
+        items = data;
+        saveLocalItems();
+        // Push to server
+        for (const item of items) {
+          await upsertToServer(item);
+        }
+        render();
+        showToast('Imported ' + data.length + ' items ✓');
+      }
+    } catch (err) {
+      showToast('Invalid file format');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
